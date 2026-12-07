@@ -1,4 +1,4 @@
-import * as core from '@actions/core'
+import * as core from './actions.js'
 import {
   getGoModVersion,
   getVersions,
@@ -53,24 +53,22 @@ async function run() {
       .map(v => `<a href="https://go.dev/doc/go${v}">Go ${v}</a>`)
       .join('<br>')
 
-    await core.summary
-      .addTable([
-        [
-          {data: 'Output', header: true},
-          {data: 'Value', header: true}
-        ],
-        ['module', `<a href="https://pkg.go.dev/${name}">${name}</a>`],
-        [
-          'go.mod version',
-          `<a href="https://go.dev/doc/go${goModVersion}">Go ${goModVersion}</a>`
-        ],
-        ['minimal', `<a href="https://go.dev/doc/go${min}">Go ${min}</a>`],
-        ['latest', `<a href="https://go.dev/doc/go${lat}">Go ${lat}</a>`],
-        ['matrix', `${htmlMat}`]
-      ])
-      .write()
+    core.writeSummaryTable([
+      [
+        {data: 'Output', header: true},
+        {data: 'Value', header: true}
+      ],
+      ['module', `<a href="https://pkg.go.dev/${name}">${name}</a>`],
+      [
+        'go.mod version',
+        `<a href="https://go.dev/doc/go${goModVersion}">Go ${goModVersion}</a>`
+      ],
+      ['minimal', `<a href="https://go.dev/doc/go${min}">Go ${min}</a>`],
+      ['latest', `<a href="https://go.dev/doc/go${lat}">Go ${lat}</a>`],
+      ['matrix', `${htmlMat}`]
+    ])
   } catch (error) {
-    core.setFailed(error.message)
+    core.setFailed(error instanceof Error ? error.message : String(error))
   }
 }
 

@@ -24,10 +24,8 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     steps:
+      # No npm install: the action must run from source without node_modules.
       - uses: actions/checkout@v7
-      - run: |
-          npm install
-          npm run package
       - uses: ./
         id: go-version-1
         with:

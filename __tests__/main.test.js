@@ -1,11 +1,13 @@
 import fs from 'fs'
 import {
+  coerce,
   getGoModVersion,
   gomod,
   latest,
   matrix,
   minimal,
-  modulename
+  modulename,
+  strictSemver
 } from '../src/go-versions.js'
 
 test('test module name', () => {
@@ -178,4 +180,25 @@ test('test patch level with latest patches only and unstable throws error', () =
   }).toThrow(
     'The options "unstable" and "latest-patches-only" cannot be used together'
   )
+})
+
+test('coerce Go versions like semver coerce', () => {
+  expect(coerce('1.16')).toEqual([1, 16, 0])
+  expect(coerce('1.21.0')).toEqual([1, 21, 0])
+  expect(coerce('1.21rc2')).toEqual([1, 21, 0])
+  expect(coerce('go1.18beta2')).toEqual([1, 18, 0])
+  expect(coerce('1.17.8')).toEqual([1, 17, 8])
+  expect(coerce('tip')).toBeNull()
+})
+
+test('strict semver of Go versions', () => {
+  expect(strictSemver('1.16')).toEqual('1.16.0')
+  expect(strictSemver('1.16.15')).toEqual('1.16.15')
+  expect(strictSemver('1.18beta2')).toEqual('1.18.0-beta.2')
+  expect(strictSemver('1.21rc2')).toEqual('1.21.0-rc.2')
+})
+
+test('latest and minimal compare numbers, not strings', () => {
+  expect(latest(['1.9', '1.10', '1.2'])).toEqual('1.10')
+  expect(minimal(['1.10', '1.9', '1.2.1'])).toEqual('1.2.1')
 })
