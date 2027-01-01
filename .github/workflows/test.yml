@@ -15,6 +15,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # Use the same major version as runs.using in action.yml.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - name: Build ChangeLog
         run: npx conventional-changelog-cli
       - run: |

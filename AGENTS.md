@@ -67,6 +67,10 @@ The separate scripts are `format`, `format-check`, `lint`, `lint-fix`,
 ## CI
 
 - The `build` job in `.github/workflows/test.yml` runs `npm run all`.
+- The Node major version must be the same in `runs.using` in `action.yml`,
+  in the `build` job, and in `engines` and `@types/node` in
+  `package.json`. Dependabot ignores new major versions of `@types/node`.
+  If you change the Node version, change all of these together.
 - The `test` job runs the action with `uses: ./` and no `npm install`.
   This job proves that the action runs from source without
   `node_modules`.
